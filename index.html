@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talha & Aişe</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            perspective: 1000px;
+        }
+
+        /* Mektup Kabı (Zarf) */
+        #envelope {
+            width: 200px;
+            height: 130px;
+            background-color: #c2a385; /* Açık kahverengi karton */
+            position: relative;
+            cursor: pointer;
+            transition: transform 1.5s ease, width 1.5s ease, height 1.5s ease;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        #envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            border-left: 100px solid transparent;
+            border-right: 100px solid transparent;
+            border-top: 70px solid #a68b72;
+            transform-origin: top;
+            transition: transform 0.5s;
+        }
+
+        /* Yakınlaşma Efekti */
+        .zoom {
+            transform: scale(2.5);
+        }
+
+        /* Beyaz Kağıt */
+        #paper {
+            width: 90%;
+            height: 90%;
+            background-color: #fff;
+            position: absolute;
+            padding: 20px;
+            box-sizing: border-box;
+            display: none;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            z-index: 3;
+            overflow-y: auto;
+            border-radius: 5px;
+        }
+
+        /* Kalpler ve Kelebekler için Konteyner */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 10;
+            animation: fly 3s linear forwards;
+        }
+
+        @keyframes fly {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-500px) translateX(100px) rotate(360deg); opacity: 0; }
+        }
+
+        .falling {
+            animation: fall 2s forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(20deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="pianoMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="envelope">
+        <div id="paper">
+            <strong>Talha ve Aişe aşkı</strong><br><br>
+            Aişe seni ne kadar çok sevdiğini söylemek istedi belki güzel bir kodlama değildir ama seni mutlu etmek için 20 taneden fazla kodlama yaptı sen mutlu ol diye çok uğraşarak yaptı ona iltifat yağdırman en iyisi beyefendi :)<br><br>
+            Sevgiler,<br><strong>Aişe Nadeem</strong>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const paper = document.getElementById('paper');
+        const music = document.getElementById('pianoMusic');
+        let stage = 0;
+
+        envelope.addEventListener('click', () => {
+            if (stage === 0) {
+                // Aşama 1: Müzik başlar ve mektup yakınlaşır
+                music.play();
+                envelope.classList.add('zoom');
+                stage = 1;
+            } 
+            else if (stage === 1) {
+                // Aşama 2: Kağıt çıkar, zarf düşer
+                paper.style.display = 'block';
+                envelope.style.backgroundColor = 'transparent';
+                envelope.style.boxShadow = 'none';
+                envelope.style.border = 'none';
+                
+                // Zarfın "kapağını" ve gövdesini gizle/düşür
+                envelope.classList.add('falling');
+                
+                // Kağıdı ekranda sabit tut
+                paper.style.position = 'fixed';
+                paper.style.top = '50%';
+                paper.style.left = '50%';
+                paper.style.transform = 'translate(-50%, -50%) scale(1.2)';
+                paper.style.width = '300px';
+                paper.style.height = '400px';
+                
+                stage = 2;
+            }
+            else if (stage === 2) {
+                // Aşama 3: Kalpler ve Kelebekler
+                createParticles();
+            }
+        });
+
+        // Kağıda tıklandığında da parçacık çıksın
+        paper.addEventListener('click', (e) => {
+            e.stopPropagation();
+            createParticles();
+        });
+
+        function createParticles() {
+            const colors = ['#ff4d94', '#ff0000', '#ffffff', '#3498db']; // Pembe, Kırmızı, Beyaz, Mavi
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                
+                // Rastgele Kalp veya Kelebek seçimi
+                const isButterfly = Math.random() > 0.5;
+                if (isButterfly) {
+                    p.innerHTML = '🦋'; // Detaylı mavi kelebek emojisi
+                    p.style.fontSize = '25px';
+                } else {
+                    p.innerHTML = '❤️';
+                    p.style.color = colors[Math.floor(Math.random() * 3)]; // Sadece kalp renkleri
+                    p.style.fontSize = Math.random() * 20 + 10 + 'px';
+                }
+
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = '80vh';
+                p.style.left = '50%';
+                p.style.marginLeft = (Math.random() * 400 - 200) + 'px';
+                
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 3000);
+            }
+        }
+    </script>
+</body>
+</html>
